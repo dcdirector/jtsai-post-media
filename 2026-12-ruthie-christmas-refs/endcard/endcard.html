@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="local.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+#s{position:relative;width:100vw;height:100vh;overflow:hidden;
+ background:radial-gradient(60% 50% at 82% 18%,#6a5bc0cc,transparent 70%),radial-gradient(55% 55% at 45% 60%,#2350e8,transparent 75%),linear-gradient(135deg,#0a2a6e 0%,#123fb8 45%,#1268d8 100%);
+ font-family:Inter,sans-serif;color:#fbf3e2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+canvas{position:absolute;inset:0}
+.el{position:relative;opacity:0}
+.kick{font-weight:700;color:#f6c35b;letter-spacing:.28em;font-size:var(--k)}
+.h{font-family:'Bricolage Grotesque';font-weight:800;font-size:var(--h);margin-top:var(--g)}
+.url{font-family:'Bricolage Grotesque';font-weight:800;color:#ffcc5c;font-size:var(--u);line-height:1.05;margin-top:calc(var(--g)*.6)}
+.rule{height:calc(var(--k)*.45);width:var(--rw);background:#fbf3e2;border-radius:99px;margin-top:var(--g);transform-origin:center}
+.pills{display:flex;gap:var(--g);margin-top:calc(var(--g)*1.4);flex-wrap:wrap;justify-content:center;flex-direction:var(--pd)}
+.pill{font-family:'Bricolage Grotesque';font-weight:800;font-size:var(--p);padding:.42em 1.1em;border-radius:99px;box-shadow:0 .5em 1.4em #0004}
+.gold{background:#f6c35b;color:#0a2a6e}.coral{background:#f0735a;color:#fff}
+.tag{font-size:var(--t);margin-top:calc(var(--g)*1.3);opacity:.9}
+.hat{position:absolute}
+</style></head><body><div id="s"><canvas id="c"></canvas>
+<div class="el kick" id="a">RUTHIE'S CHRISTMAS SPECIAL</div>
+<div class="el h" id="b">Join by December 25.</div>
+<div class="el url" id="u">JumpTheSharkAI.com</div>
+<div class="el rule" id="r"></div>
+<div class="pills"><div class="el pill gold" id="p1">$5/month for life</div><div class="el pill coral" id="p2">15% off all merch</div></div>
+<div class="el tag" id="t">Operators are not standing by. Neither is Santa.</div>
+</div>
+<script>
+const W=innerWidth,H=innerHeight,V=H>W,S=document.getElementById('s').style;
+const base=V?W/1080:H/1080;
+S.setProperty('--k',(V?34:30)*base+'px');S.setProperty('--h',(V?88:66)*base+'px');
+S.setProperty('--u',(V?98:168)*base+'px');S.setProperty('--g',(V?40:30)*base+'px');
+S.setProperty('--rw',(V?820:1120)*base+'px');S.setProperty('--p',(V?68:50)*base+'px');
+S.setProperty('--t',(V?34:32)*base+'px');S.setProperty('--pd',V?'column':'row');
+const c=document.getElementById('c');c.width=W;c.height=H;const x=c.getContext('2d');
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const flakes=[...Array(110)].map(()=>({x:rnd()*W,y:rnd()*H,r:(1+rnd()*3.2)*base*1.4,s:(30+rnd()*70)*base,d:rnd()*6.28,g:rnd()<.3}));
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+function show(id,t0,t,dy=40){const e=document.getElementById(id),k=ease((t-t0)/.6);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*dy*base}px)`;}
+window.render=function(t){
+ x.clearRect(0,0,W,H);
+ for(const f of flakes){const y=(f.y+f.s*t)%H,xx=f.x+Math.sin(t*.8+f.d)*18*base;
+  x.beginPath();x.arc(xx,y,f.r,0,6.28);x.fillStyle=f.g?'rgba(255,204,92,.55)':'rgba(251,243,226,.6)';x.fill();}
+ show('a',.15,t);show('b',.4,t);
+ const u=document.getElementById('u'),ku=ease((t-.7)/.7);u.style.opacity=ku;u.style.transform=`scale(${.9+.1*ku})`;
+ const r=document.getElementById('r'),kr=ease((t-1.2)/.6);r.style.opacity=kr;r.style.transform=`scaleX(${kr})`;
+ const bounce=k=>k<=0?0:k>=1?1:1+Math.sin(k*Math.PI)*.12*(1-k)+0*k;
+ [['p1',1.6],['p2',2.0]].forEach(([id,t0])=>{const e=document.getElementById(id),k=ease((t-t0)/.5);e.style.opacity=k;
+   const pulse=t>3?1+Math.sin((t-3)*3.2)*.025:1;e.style.transform=`scale(${(.7+.3*k)*pulse})`;});
+ show('t',2.8,t,20);
+};
+window.render(0);
+</script></body></html>
